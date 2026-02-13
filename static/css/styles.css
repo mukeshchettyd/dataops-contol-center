@@ -1,0 +1,14 @@
+/* Basic styling tweaks for the DataOps Control Center dashboard. */
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+code {
+  font-size: 0.9rem;
+}
+
+.table thead th {
+  white-space: nowrap;
+}
+

@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.Python
+env/
+venv/
+.venv/
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# VSCode / Cursor / IDE
+.vscode/
+.idea/
+.cursor/
+
+# Environment / secrets
+.env
+.env.*
+!env.example
+
+# Logs
+logs/*.log
+logs/*.log.*
+
+# OS-specific
+Thumbs.db
+.DS_Store
+

@@ -1,0 +1,157 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pipeline Detail - {{ pipeline.name }}</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    >
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+      <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="{% url 'pipelines:dashboard' %}">
+          DataOps Control Center
+        </a>
+      </div>
+    </nav>
+
+    <div class="container mb-5">
+      {% if messages %}
+        <div class="mb-3">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} mb-2" role="alert">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h1 class="mb-1">{{ pipeline.name }}</h1>
+          <p class="text-muted mb-0">{{ pipeline.description|default:"No description provided." }}</p>
+        </div>
+        <form method="post" action="{% url 'pipelines:trigger_run' pipeline.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">
+            Run Pipeline
+          </button>
+        </form>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h6 class="text-uppercase small text-muted">Code</h6>
+              <p class="lead mb-0"><code>{{ pipeline.code }}</code></p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h6 class="text-uppercase small text-muted">Status</h6>
+              {% with last_run=pipeline.runs.first %}
+                {% if last_run %}
+                  {% if last_run.status == "SUCCESS" %}
+                    <span class="badge bg-success">Last run SUCCESS</span>
+                  {% elif last_run.status == "FAILED" %}
+                    <span class="badge bg-danger">Last run FAILED</span>
+                  {% elif last_run.status == "RUNNING" %}
+                    <span class="badge bg-warning text-dark">Last run RUNNING</span>
+                  {% else %}
+                    <span class="badge bg-secondary">Last run {{ last_run.status }}</span>
+                  {% endif %}
+                {% else %}
+                  <p class="mb-0 text-muted">No runs yet.</p>
+                {% endif %}
+              {% endwith %}
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h6 class="text-uppercase small text-muted">Active</h6>
+              {% if pipeline.is_active %}
+                <span class="badge bg-success">Active</span>
+              {% else %}
+                <span class="badge bg-secondary">Inactive</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Run History</h5>
+        </div>
+        <div class="card-body table-responsive">
+          {% if runs %}
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Records</th>
+                  <th>Started</th>
+                  <th>Finished</th>
+                  <th>Error</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for run in runs %}
+                  <tr>
+                    <td>
+                      {% if run.status == "SUCCESS" %}
+                        <span class="badge bg-success">SUCCESS</span>
+                      {% elif run.status == "FAILED" %}
+                        <span class="badge bg-danger">FAILED</span>
+                      {% elif run.status == "RUNNING" %}
+                        <span class="badge bg-warning text-dark">RUNNING</span>
+                      {% else %}
+                        <span class="badge bg-secondary">{{ run.status }}</span>
+                      {% endif %}
+                    </td>
+                    <td>{{ run.records_processed }}</td>
+                    <td>{{ run.started_at|date:"Y-m-d H:i:s" }}</td>
+                    <td>
+                      {% if run.finished_at %}
+                        {{ run.finished_at|date:"Y-m-d H:i:s" }}
+                      {% else %}
+                        <span class="text-muted">In progress</span>
+                      {% endif %}
+                    </td>
+                    <td class="small">
+                      {% if run.error_message %}
+                        <code>{{ run.error_message }}</code>
+                      {% else %}
+                        <span class="text-muted">—</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p class="text-muted mb-0">No runs yet. Trigger the first run using the button above.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+  </body>
+  </html>
+
